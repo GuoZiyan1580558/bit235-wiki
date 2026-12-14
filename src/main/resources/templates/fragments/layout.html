@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Shared Thymeleaf fragments: head, header (navigation) and footer.
+  Every page includes them with th:replace="~{fragments/layout :: name}".
+-->
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle} + ' | BIT235 Wiki'">BIT235 Wiki</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <script th:src="@{/js/validation.js}" defer></script>
+</head>
+<body>
+
+<!-- Navigation pane: shown on every page (Home / Articles / Categories / Admin + Login or Logout) -->
+<header th:fragment="header" class="site-header">
+    <div class="header-inner">
+        <a class="brand" th:href="@{/}">
+            <img class="logo" th:src="@{/images/logo.svg}" alt="BIT235 Wiki logo"/>
+            <span>BIT235 Wiki</span>
+        </a>
+        <nav class="main-nav">
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/articles}">Articles</a>
+            <a th:href="@{/categories}">Categories</a>
+            <a th:href="@{/admin/articles}">Admin</a>
+            <a th:if="${session.loggedInAdmin != null}" th:href="@{/logout}" class="logout">Logout</a>
+            <a th:if="${session.loggedInAdmin == null}" th:href="@{/login}" class="logout">Login</a>
+        </nav>
+        <span class="signed-in" th:if="${session.loggedInAdmin != null}"
+              th:text="'Signed in as ' + ${session.loggedInAdmin}">Signed in as admin</span>
+    </div>
+</header>
+
+<!-- Footer: includes the student name as required "web master" credit -->
+<footer th:fragment="footer" class="site-footer">
+    <p>BIT235 Object Oriented Programming &middot; Wiki Content Management and Admin Console</p>
+    <p class="webmaster">Web master: Ziyan Guo</p>
+</footer>
+
+</body>
+</html>

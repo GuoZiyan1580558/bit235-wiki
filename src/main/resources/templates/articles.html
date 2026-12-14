@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Articles')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <div class="layout">
+        <aside class="side-nav">
+            <h2>Wiki Application</h2>
+            <a th:href="@{/}">Home</a>
+            <a class="active" th:href="@{/articles}">Articles</a>
+            <a th:href="@{/categories}">Categories</a>
+            <a th:href="@{/admin/articles}">Admin</a>
+            <a th:if="${session.loggedInAdmin != null}" th:href="@{/logout}">Logout</a>
+        </aside>
+
+        <section class="content">
+            <h1>All Articles</h1>
+
+            <p class="hint" th:if="${session.loggedInAdmin == null}">
+                You are browsing as a guest &ndash; <a th:href="@{/login}">log in</a> to edit articles.
+            </p>
+
+            <article class="list-item" th:each="article : ${articles}">
+                <div class="list-head">
+                    <h2>
+                        <a th:href="@{/articles/{id}(id=${article.id})}" th:text="${article.title}">Article title</a>
+                    </h2>
+                    <!-- Edit / Delete are only rendered for a logged-in admin -->
+                    <span class="row-actions" th:if="${session.loggedInAdmin != null}">
+                        <a class="link-edit" th:href="@{/admin/articles/{id}/edit(id=${article.id})}">Edit</a>
+                        <span class="sep">|</span>
+                        <a class="link-delete" th:href="@{/admin/articles/{id}/delete(id=${article.id})}">Delete</a>
+                    </span>
+                </div>
+                <p class="meta">
+                    <span th:text="${#temporals.format(article.createdDate, 'dd MMMM yyyy')}">20 March 2023</span>
+                    &middot;
+                    <a th:href="@{/categories/{id}(id=${article.category.id})}" th:text="${article.category.name}">History</a>
+                </p>
+                <p class="preview" th:text="${article.preview(150)}">Short preview of the article...</p>
+                <a class="more" th:href="@{/articles/{id}(id=${article.id})}">Read more &gt;&gt;</a>
+            </article>
+
+            <p class="empty" th:if="${#lists.isEmpty(articles)}">No articles have been created yet.</p>
+
+            <div class="toolbar" th:if="${session.loggedInAdmin != null}">
+                <a class="btn primary" th:href="@{/admin/articles/new}">Create New Article</a>
+                <a class="btn" th:href="@{/admin/categories/new}">Create New Category</a>
+                <a class="btn" th:href="@{/logout}">Logout</a>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

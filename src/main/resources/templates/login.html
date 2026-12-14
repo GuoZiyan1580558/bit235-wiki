@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Login')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <div class="login-card">
+        <h1>Admin Login</h1>
+
+        <p class="alert warn" th:if="${param.required}">Please log in to access the admin area.</p>
+        <p class="alert ok" th:if="${param.registered}">Account created &ndash; log in with your new details.</p>
+        <p class="alert error" th:if="${error}" th:text="${error}">Invalid username or password.</p>
+
+        <!-- HTML validation: required + name attributes let the browser block empty submits -->
+        <form th:action="@{/login}" method="post" class="form login-form"
+              onsubmit="return validateLoginForm(this);">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required autocomplete="username"
+                   th:value="${username}" placeholder="e.g. 1"/>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required autocomplete="current-password"
+                   placeholder="Your password"/>
+
+            <div class="actions">
+                <!-- Register navigates to the registration form; Log in submits the credentials -->
+                <a class="btn" th:href="@{/register}">Register</a>
+                <button class="btn primary" type="submit">Log in</button>
+            </div>
+        </form>
+
+        <p class="hint">Test account for marking: username <strong>1</strong> / password <strong>1</strong></p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

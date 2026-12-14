@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Delete article')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container narrow">
+    <div class="dialog">
+        <h1>Delete Page?</h1>
+        <p class="confirm-text">Are you sure you want to delete this article?</p>
+        <p class="target" th:text="${article.title}">American Revolution</p>
+        <p class="muted">This action cannot be undone.</p>
+
+        <!-- Deletion uses POST so it cannot be triggered by a bookmark or a link -->
+        <form th:action="@{/admin/articles/{id}/delete(id=${article.id})}" method="post"
+              onsubmit="return confirmDelete('this article');">
+            <div class="actions">
+                <a class="btn" th:href="@{/admin/articles}">Cancel</a>
+                <button class="btn danger" type="submit">Delete</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

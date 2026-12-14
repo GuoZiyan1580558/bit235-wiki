@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Categories')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <div class="layout">
+        <aside class="side-nav">
+            <h2>Wiki Application</h2>
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/articles}">Articles</a>
+            <a class="active" th:href="@{/categories}">Categories</a>
+            <a th:href="@{/admin/articles}">Admin</a>
+            <a th:if="${session.loggedInAdmin != null}" th:href="@{/logout}">Logout</a>
+        </aside>
+
+        <section class="content">
+            <h1>All Categories</h1>
+
+            <ul class="category-list">
+                <li th:each="category : ${categories}">
+                    <a th:href="@{/categories/{id}(id=${category.id})}" th:text="${category.name}">History</a>
+                    <span class="count" th:text="'(' + ${#lists.size(category.articles)} + ' articles)'">(3 articles)</span>
+                    <p class="preview" th:if="${category.description != null and !category.description.isEmpty()}"
+                       th:text="${category.description}">Category description</p>
+                </li>
+            </ul>
+
+            <p class="empty" th:if="${#lists.isEmpty(categories)}">No categories have been created yet.</p>
+
+            <div class="toolbar" th:if="${session.loggedInAdmin != null}">
+                <a class="btn primary" th:href="@{/admin/categories/new}">Create New Category</a>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

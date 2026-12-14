@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin - Articles')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <div class="admin-bar">
+        <h1>Admin Console &ndash; All Articles</h1>
+        <span class="signed-in" th:text="'Signed in as ' + ${session.loggedInAdmin}">Signed in as 1</span>
+    </div>
+
+    <p class="alert ok" th:if="${message}" th:text="${message}">Article created successfully.</p>
+
+    <div class="toolbar">
+        <a class="btn primary" th:href="@{/admin/articles/new}">Create New Article</a>
+        <a class="btn" th:href="@{/admin/categories}">Manage Categories</a>
+        <a class="btn" th:href="@{/articles}">View public site</a>
+        <a class="btn" th:href="@{/logout}">Logout</a>
+    </div>
+
+    <table class="data-table">
+        <thead>
+        <tr>
+            <th>#</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Created</th>
+            <th class="col-actions">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="article, iter : ${articles}">
+            <td th:text="${iter.count}">1</td>
+            <td>
+                <a th:href="@{/articles/{id}(id=${article.id})}" th:text="${article.title}">American Revolution</a>
+            </td>
+            <td th:text="${article.category.name}">History</td>
+            <td th:text="${#temporals.format(article.createdDate, 'dd MMMM yyyy')}">20 March 2023</td>
+            <td class="col-actions">
+                <a class="link-edit" th:href="@{/admin/articles/{id}/edit(id=${article.id})}">Edit</a>
+                <span class="sep">|</span>
+                <a class="link-delete" th:href="@{/admin/articles/{id}/delete(id=${article.id})}">Delete</a>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(articles)}">
+            <td colspan="5" class="empty">No articles yet. Use "Create New Article" to add the first one.</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

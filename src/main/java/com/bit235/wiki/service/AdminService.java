@@ -1,0 +1,78 @@
+package com.bit235.wiki.service;
+
+import com.bit235.wiki.model.Admin;
+import com.bit235.wiki.repository.AdminRepository;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.Optional;
+
+/**
+ * Service layer for admin accounts. This is where the business rules live:
+ * validation, duplicate checking, password hashing and the login check.
+ *
+ * <p>Why hashing? Storing "1" as "1" means anybody with database access (or a
+ * backup file) instantly knows every password. BCrypt stores a one-way hash
+ * with a random salt instead. On login we cannot "decrypt" the hash - we hash
+ * the submitted password with the same salt and compare the two hashes.</p>
+ */
+@Service
+public class AdminService {
+
+    private final AdminRepository adminRepository;
+
+    /** BCrypt with the default strength of 10. Each hash contains its own salt. */
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+    public AdminService(AdminRepository adminRepository) {
+        this.adminRepository = adminRepository;
+    }
+
+    /**
+     * Creates a new admin account. The plain password is hashed before saving;
+     * the plain text never reaches the database.
+     *
+     * @throws IllegalArgumentException when a field is blank or the username is taken
+     */
+    public Admin register(String username, String rawPassword) {
+        String cleanUsername = username == null ? "" : username.trim();
+        if (cleanUsername.isEmpty()) {
+            throw new IllegalArgumentException("Username cannot be empty.");
+        }
+        if (cleanUsername.length() > 50) {
+            throw new IllegalArgumentException("Username cannot be longer than 50 characters.");
+        }
+        if (rawPassword == null || rawPassword.isBlank()) {
+            throw new IllegalArgumentException("Password cannot be empty.");
+        }
+        if (adminRepository.findByUsername(cleanUsername).isPresent()) {
+            throw new IllegalArgumentException("That username is already registered.");
+        }
+        Admin admin = new Admin(cleanUsername, passwordEncoder.encode(rawPassword));
+        return adminRepository.save(admin);
+    }
+
+    /**
+     * Checks the submitted credentials against the stored hash.
+     *
+     * @return the matching admin, or an empty Optional when the login fails
+     */
+    public Optional<Admin> login(String username, String rawPassword) {
+        if (username == null || rawPassword == null) {
+            return Optional.empty();
+        }
+        return adminRepository.findByUsername(username.trim())
+                .filter(admin -> passwordEncoder.matches(rawPassword, admin.getPasswordHash()));
+    }
+
+    /** Exposed so the seeder and unit tests can create hashes consistently. */
+    public String hashPassword(String rawPassword) {
+        return passwordEncoder.encode(rawPassword);
+    }
+
+    /** Convenience wrapper used by the unit tests. */
+    public boolean matches(String rawPassword, String storedHash) {
+        return passwordEncoder.matches(rawPassword, storedHash);
+    }
+}
