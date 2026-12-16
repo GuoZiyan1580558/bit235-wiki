@@ -110,3 +110,35 @@ function validateRegisterForm(form) {
 function confirmDelete(label) {
     return confirm("Are you sure you want to delete " + label + "? This action cannot be undone.");
 }
+
+/**
+ * Checks the "change my password" form before it is sent.
+ * The server repeats every check, including the current password.
+ */
+function validatePasswordChange(form) {
+    var currentPassword = form.currentPassword.value;
+    var newPassword = form.newPassword.value;
+    var confirmPassword = form.confirmPassword.value;
+
+    if (currentPassword === "") {
+        alert("Please enter your current password.");
+        form.currentPassword.focus();
+        return false;
+    }
+    if (newPassword.length < 3) {
+        alert("The new password must be at least 3 characters long.");
+        form.newPassword.focus();
+        return false;
+    }
+    if (newPassword !== confirmPassword) {
+        alert("The two new passwords do not match.");
+        form.confirmPassword.focus();
+        return false;
+    }
+    if (newPassword === currentPassword) {
+        alert("The new password must be different from the current one.");
+        form.newPassword.focus();
+        return false;
+    }
+    return true;
+}

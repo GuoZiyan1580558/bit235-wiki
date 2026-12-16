@@ -95,4 +95,52 @@ class ArticleServiceTest {
     private void assertTrueEndsWithDots(String value) {
         assertEquals("...", value.substring(value.length() - 3));
     }
+
+    @Test
+    @DisplayName("recordView() adds one view and saves the article again")
+    void recordViewIncrementsTheCounter() {
+        Article article = new Article("Mars", "Mars is the fourth planet from the Sun.", LocalDate.now(), history);
+        when(articleRepository.findById(7L)).thenReturn(Optional.of(article));
+        when(articleRepository.save(any(Article.class))).thenAnswer(call -> call.getArgument(0));
+
+        Article updated = articleService.recordView(7L);
+
+        assertEquals(1, updated.getViews());
+        assertEquals(1, article.getViews());
+    }
+
+    @Test
+    @DisplayName("searchPage() returns six articles per page and clamps the page number")
+    void searchPageSplitsTheList() {
+        java.util.List<Article> all = new java.util.ArrayList<>();
+        for (int i = 0; i < 14; i++) {
+            all.add(new Article("Article " + i, "Body number " + i + " with enough text.", LocalDate.now(), history));
+        }
+        when(articleRepository.findAllByOrderByCreatedDateDesc()).thenReturn(all);
+
+        PageResult<Article> first = articleService.searchPage(null, null, 1, 6);
+        PageResult<Article> last = articleService.searchPage(null, null, 99, 6);
+
+        assertEquals(6, first.items().size());
+        assertEquals(3, first.totalPages());
+        assertEquals(14, first.totalItems());
+        assertEquals(2, last.items().size());   // page 3 holds the remaining two
+        assertEquals(3, last.page());           // page 99 is clamped to the last page
+    }
+
+    @Test
+    @DisplayName("search() matches title, content and category name, ignoring case")
+    void searchMatchesSeveralFields() {
+        Article byTitle = new Article("SQL basics", "Querying tables.", LocalDate.now(), history);
+        Article byContent = new Article("Planets", "This mentions sql in the body.", LocalDate.now(), history);
+        Article byCategory = new Article("Ancient Rome", "An empire.", LocalDate.now(),
+                new Category("OOP", "Objects."));
+        when(articleRepository.findAllByOrderByCreatedDateDesc())
+                .thenReturn(java.util.List.of(byTitle, byContent, byCategory));
+
+        java.util.List<Article> hits = articleService.search("SQL", null);
+
+        assertEquals(2, hits.size());
+        assertEquals(1, articleService.search("oop", null).size());
+    }
 }

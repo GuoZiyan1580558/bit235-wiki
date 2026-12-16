@@ -92,4 +92,41 @@ class AdminServiceTest {
 
         assertFalse(adminService.login("ghost", "whatever").isPresent());
     }
+
+    @Test
+    @DisplayName("changePassword() re-hashes the new password, so the old one stops working")
+    void changePasswordReplacesTheHash() {
+        Admin stored = new Admin("1", new BCryptPasswordEncoder().encode("old-pass"));
+        when(adminRepository.findByUsername("1")).thenReturn(Optional.of(stored));
+        when(adminRepository.save(any(Admin.class))).thenAnswer(call -> call.getArgument(0));
+
+        adminService.changePassword("1", "old-pass", "new-pass", "new-pass");
+
+        assertTrue(adminService.matches("new-pass", stored.getPasswordHash()));
+        assertFalse(adminService.matches("old-pass", stored.getPasswordHash()));
+    }
+
+    @Test
+    @DisplayName("changePassword() refuses a wrong current password")
+    void changePasswordRejectsWrongCurrentPassword() {
+        Admin stored = new Admin("1", new BCryptPasswordEncoder().encode("old-pass"));
+        when(adminRepository.findByUsername("1")).thenReturn(Optional.of(stored));
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> adminService.changePassword("1", "typo", "new-pass", "new-pass"));
+
+        assertTrue(error.getMessage().contains("current password"));
+    }
+
+    @Test
+    @DisplayName("changePassword() refuses when the two new passwords differ")
+    void changePasswordRejectsMismatch() {
+        Admin stored = new Admin("1", new BCryptPasswordEncoder().encode("old-pass"));
+        when(adminRepository.findByUsername("1")).thenReturn(Optional.of(stored));
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> adminService.changePassword("1", "old-pass", "new-pass", "different"));
+
+        assertTrue(error.getMessage().contains("do not match"));
+    }
 }

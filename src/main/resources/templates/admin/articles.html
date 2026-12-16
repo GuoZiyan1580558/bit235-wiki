@@ -31,6 +31,7 @@
             <tr>
                 <th>Article</th>
                 <th>Category</th>
+                <th>Views</th>
                 <th style="text-align:right">Actions</th>
             </tr>
             </thead>
@@ -38,13 +39,14 @@
             <tr th:each="article : ${articles}">
                 <td class="title-cell" th:text="${article.title}">Welcome to the community</td>
                 <td th:text="${article.category.name}">Community</td>
+                <td th:text="${article.views}">0</td>
                 <td class="actions">
                     <a th:href="@{/admin/articles/{id}/edit(id=${article.id})}">Edit</a>
                     <a class="danger-text" th:href="@{/admin/articles/{id}/delete(id=${article.id})}">Delete</a>
                 </td>
             </tr>
             <tr th:if="${#lists.isEmpty(articles)}">
-                <td colspan="3" class="empty">No articles yet. Use "Create article" to add the first one.</td>
+                <td colspan="4" class="empty">No articles yet. Use "Create article" to add the first one.</td>
             </tr>
             </tbody>
         </table>

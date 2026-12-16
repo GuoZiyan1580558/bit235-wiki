@@ -17,6 +17,8 @@
             &middot;
             <a th:href="@{/categories/{id}(id=${article.category.id})}"
                th:text="${article.category.name}">Category</a>
+            &middot;
+            <span th:text="${article.views} + (${article.views == 1} ? ' view' : ' views')">0 views</span>
         </p>
         <div class="body" th:text="${article.content}">Article body...</div>
 

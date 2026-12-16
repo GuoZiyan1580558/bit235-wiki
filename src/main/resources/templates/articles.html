@@ -37,7 +37,7 @@
     </section>
 
     <p class="alert ok" th:if="${query != null and !query.isEmpty()}"
-       th:text="'Results for ' + ${query} + ' (' + ${#lists.size(articles)} + ')'">Results</p>
+       th:text="'Results for ' + ${query} + ' (' + ${totalItems} + ')'">Results</p>
 
     <!-- Article rows -->
     <div class="rows">
@@ -55,6 +55,20 @@
     </div>
 
     <p class="empty" th:if="${#lists.isEmpty(articles)}">No articles match your search.</p>
+
+    <div class="list-meta" th:if="${totalItems > 0}">
+        <span th:text="'Showing ' + ${#lists.size(articles)} + ' of ' + ${totalItems} + ' articles'">Showing 6 of 25 articles</span>
+        <nav class="pager" th:if="${totalPages > 1}">
+            <a th:if="${currentPage > 1}"
+               th:href="@{/articles(q=${query}, category=${activeCategoryId}, page=${currentPage - 1})}">&larr; Previous</a>
+            <a th:each="n : ${pageNumbers}"
+               th:classappend="${n == currentPage} ? 'active'"
+               th:href="@{/articles(q=${query}, category=${activeCategoryId}, page=${n})}"
+               th:text="${n}">1</a>
+            <a th:if="${currentPage < totalPages}"
+               th:href="@{/articles(q=${query}, category=${activeCategoryId}, page=${currentPage + 1})}">Next &rarr;</a>
+        </nav>
+    </div>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

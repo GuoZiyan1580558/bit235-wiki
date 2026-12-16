@@ -78,6 +78,31 @@ public class AdminUserController {
                 });
     }
 
+    /** The "change my password" form. */
+    @GetMapping("/account")
+    public String accountPage() {
+        return "admin/account";
+    }
+
+    /** Changes the password of the account that is currently signed in. */
+    @PostMapping("/account")
+    public String changePassword(@RequestParam String currentPassword,
+                                 @RequestParam String newPassword,
+                                 @RequestParam String confirmPassword,
+                                 HttpSession session,
+                                 Model model,
+                                 RedirectAttributes redirect) {
+        String username = (String) session.getAttribute(AuthController.SESSION_ADMIN);
+        try {
+            adminService.changePassword(username, currentPassword, newPassword, confirmPassword);
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("error", ex.getMessage());
+            return "admin/account";
+        }
+        redirect.addFlashAttribute("message", "Password changed successfully.");
+        return "redirect:/admin/users";
+    }
+
     /** DELETE step 2: the actual removal (POST only; your own account is protected). */
     @PostMapping("/users/{id}/delete")
     public String delete(@PathVariable Long id, HttpSession session, RedirectAttributes redirect) {

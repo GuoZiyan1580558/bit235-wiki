@@ -67,6 +67,36 @@ public class ArticleService {
         return value != null && value.toLowerCase().contains(keyword);
     }
 
+    /**
+     * Same search as {@link #search(String, Long)} but returns one page at a time.
+     *
+     * @param page     page number starting at 1 (out-of-range values are clamped)
+     * @param pageSize how many articles each page holds
+     */
+    public PageResult<Article> searchPage(String query, Long categoryId, int page, int pageSize) {
+        List<Article> all = search(query, categoryId);
+        int total = all.size();
+        int totalPages = Math.max(1, (int) Math.ceil(total / (double) Math.max(pageSize, 1)));
+        int current = Math.min(Math.max(page, 1), totalPages);
+        int from = Math.min((current - 1) * pageSize, total);
+        int to = Math.min(from + pageSize, total);
+        return new PageResult<>(all.subList(from, to), current, totalPages, total);
+    }
+
+    /**
+     * Opens one article and adds one to its view counter.
+     *
+     * <p>Every visit to {@code /articles/{id}} goes through here, so the counter
+     * lives in the service layer rather than in the controller.</p>
+     */
+    @Transactional
+    public Article recordView(Long id) {
+        Article article = articleRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Article not found."));
+        article.incrementViews();
+        return articleRepository.save(article);
+    }
+
     public Optional<Article> findById(Long id) {
         return id == null ? Optional.empty() : articleRepository.findById(id);
     }

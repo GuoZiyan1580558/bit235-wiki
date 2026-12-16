@@ -101,9 +101,39 @@ public class AdminService {
     public String hashPassword(String rawPassword) {
         return passwordEncoder.encode(rawPassword);
     }
-
     /** Convenience wrapper used by the unit tests. */
     public boolean matches(String rawPassword, String storedHash) {
         return passwordEncoder.matches(rawPassword, storedHash);
     }
+
+    /**
+     * Lets a signed-in administrator change their own password.
+     *
+     * <p>The current password must be proven first, then the new one is hashed
+     * with BCrypt again - the old hash is never reused.</p>
+     *
+     * @throws IllegalArgumentException when a field is empty, the current
+     *                                  password is wrong or the two new
+     *                                  passwords do not match
+     */
+    public void changePassword(String username, String currentPassword,
+                               String newPassword, String confirmPassword) {
+        Admin admin = adminRepository.findByUsername(username == null ? "" : username.trim())
+                .orElseThrow(() -> new IllegalArgumentException("Account not found."));
+        if (currentPassword == null || !passwordEncoder.matches(currentPassword, admin.getPasswordHash())) {
+            throw new IllegalArgumentException("Your current password is not correct.");
+        }
+        if (newPassword == null || newPassword.trim().length() < 3) {
+            throw new IllegalArgumentException("The new password must be at least 3 characters long.");
+        }
+        if (!newPassword.equals(confirmPassword)) {
+            throw new IllegalArgumentException("The two new passwords do not match.");
+        }
+        if (passwordEncoder.matches(newPassword, admin.getPasswordHash())) {
+            throw new IllegalArgumentException("The new password must be different from the current one.");
+        }
+        admin.setPasswordHash(passwordEncoder.encode(newPassword));
+        adminRepository.save(admin);
+    }
+
 }

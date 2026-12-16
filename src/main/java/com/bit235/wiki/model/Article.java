@@ -39,6 +39,10 @@ public class Article {
     @Column(name = "created_date", nullable = false)
     private LocalDate createdDate;
 
+    /** How many times a visitor has opened the article page (a tiny popularity counter). */
+    @Column(nullable = false)
+    private int views = 0;
+
     /** The single category this article belongs to (nullable = false enforced by service). */
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "category_id", nullable = false)
@@ -101,6 +105,19 @@ public class Article {
 
     public void setCreatedDate(LocalDate createdDate) {
         this.createdDate = createdDate;
+    }
+
+    public int getViews() {
+        return views;
+    }
+
+    public void setViews(int views) {
+        this.views = views;
+    }
+
+    /** Called once per article-page visit by {@code ArticleService.recordView()}. */
+    public void incrementViews() {
+        this.views++;
     }
 
     public Category getCategory() {

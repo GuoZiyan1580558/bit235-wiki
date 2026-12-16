@@ -71,6 +71,7 @@ New accounts can also be created on the **Register** page – the password is ha
 | `/admin/users` | admin only | “Manage accounts” – list of administrators |
 | `/admin/users/{id}/delete` | admin only | Confirm deletion of an account (your own account is protected) |
 | `/admin/register` | admin only | “Register an Admin” – create another administrator |
+| `/admin/account` | admin only | “Change your password” for the account that is signed in |
 
 Anything under `/admin/**` redirects to `/login` when no session exists.
 
@@ -124,7 +125,8 @@ bit235-wiki
     │   │   │   ├── CategoryRepository.java
     │   │   │   └── ArticleRepository.java
     │   │   └── service
-    │   │       ├── AdminService.java           # hashing + login check
+    │   │       ├── AdminService.java           # hashing + login + password change
+    │   │       ├── PageResult.java             # tiny paging helper
     │   │       ├── ArticleService.java         # article rules
     │   │       └── CategoryService.java
     │   └── resources
@@ -134,7 +136,7 @@ bit235-wiki
     │       │   ├── home.html, articles.html, article.html
     │       │   ├── categories.html, category.html
     │       │   ├── login.html, register.html
-    │       │   └── admin/{articles, article-form, delete-articles, delete-article,
+    │       │   └── admin/{articles, article-form, delete-articles, delete-article, account,
     │       │            categories, category-form, users, confirm-delete-user, register}.html
     │       └── static
     │           ├── css/style.css
@@ -172,6 +174,18 @@ A database browser is available at <http://localhost:8080/h2-console>
 
 ---
 
+## 6b. Extra features (beyond the minimum brief)
+
+| Feature | Where |
+|---|---|
+| View counter on every article + a Views column in the admin table | `Article.views`, `ArticleService.recordView()` |
+| Paging on the article list (6 per page, keeps the search/category filter) | `ArticleService.searchPage()`, `PageResult`, `articles.html` |
+| “Change my password” for the signed-in administrator (BCrypt re-hash) | `/admin/account`, `AdminService.changePassword()` |
+| Friendly 404 / error page instead of the White Label page | `templates/error.html` |
+| Combined keyword + category filtering | `/articles?q=…`, `/articles?category=…` |
+
+---
+
 ## 7. Brief checklist
 
 | Requirement | Where it is implemented |
@@ -189,7 +203,7 @@ A database browser is available at <http://localhost:8080/h2-console>
 | Test admin account 1 / 1, stored hashed | `DataSeeder` |
 | Student name as “web master” in the footer | `fragments/layout.html` |
 | HTML validation + JavaScript validation | form attributes + `static/js/validation.js` |
-| At least two meaningful JUnit tests | `AdminServiceTest`, `ArticleServiceTest` (10 tests) |
+| At least two meaningful JUnit tests | `AdminServiceTest`, `ArticleServiceTest` (16 tests) |
 | Admin / Category / Article models with one-to-many | `model/` |
 | External CSS, logo image, css/images/js folders | `static/css`, `static/images`, `static/js` |
 | Basic security (sessions, hashing, JPA parameter binding, escaped output) | interceptor, BCrypt, Spring Data JPA, `th:text` |

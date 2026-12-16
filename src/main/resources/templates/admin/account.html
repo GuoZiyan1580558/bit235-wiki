@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Change password')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('users')}"></header>
+
+<main class="container">
+    <div class="auth">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <img th:src="@{/images/logo.svg}" alt="BIT235 Wiki logo"/>
+            </div>
+            <h1 class="auth-title">Change your password</h1>
+            <p class="auth-sub">Signed in as <span th:text="${session.loggedInAdmin}">1</span></p>
+
+            <p class="alert error" th:if="${error}" th:text="${error}">Your current password is not correct.</p>
+
+            <form th:action="@{/admin/account}" method="post" class="form"
+                  onsubmit="return validatePasswordChange(this);">
+                <div class="field">
+                    <label for="currentPassword">Current password</label>
+                    <input type="password" id="currentPassword" name="currentPassword" required
+                           autocomplete="current-password" placeholder="Your password today"/>
+                </div>
+
+                <div class="field">
+                    <label for="newPassword">New password</label>
+                    <input type="password" id="newPassword" name="newPassword" required minlength="3"
+                           autocomplete="new-password" placeholder="At least 3 characters"/>
+                </div>
+
+                <div class="field">
+                    <label for="confirmPassword">Confirm new password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required minlength="3"
+                           autocomplete="new-password" placeholder="Repeat the new password"/>
+                </div>
+
+                <div class="actions" style="margin-top:6px">
+                    <button class="btn primary" type="submit">Change password</button>
+                </div>
+            </form>
+
+            <p class="auth-footer">
+                <a th:href="@{/admin/users}">Back to accounts</a>
+            </p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

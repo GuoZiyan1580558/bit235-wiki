@@ -1054,3 +1054,54 @@ table.data td.actions a.danger-text {
 }
 .row-action { white-space: nowrap; }
 
+
+/* ---------- list footer: "showing x of y" + pager ----------------------- */
+.list-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 18px 4px 0;
+    color: var(--muted);
+    font-size: 0.86rem;
+}
+
+.pager {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pager a {
+    min-width: 34px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid var(--baby-200);
+    color: var(--ink);
+    text-align: center;
+    text-decoration: none;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.pager a:hover {
+    background: var(--baby-100);
+    border-color: var(--baby-400);
+    transform: translateY(-1px);
+}
+
+.pager a.active {
+    background: linear-gradient(180deg, #bcd5f6, #9dbfee);
+    border-color: transparent;
+    color: #12314f;
+    font-weight: 600;
+}
+
+/* ---------- friendly error page ---------------------------------------- */
+.error-code {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--brand);
+    margin: 0 0 6px;
+}
