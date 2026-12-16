@@ -17,12 +17,12 @@
 <!-- Navigation pane: shown on every page (Home / Articles / Categories / Admin + Login or Logout) -->
 <header th:fragment="header" class="site-header">
     <div class="header-inner">
-        <a class="brand" th:href="@{/}">
+        <a class="brand" th:href="@{/home}">
             <img class="logo" th:src="@{/images/logo.svg}" alt="BIT235 Wiki logo"/>
             <span>BIT235 Wiki</span>
         </a>
         <nav class="main-nav">
-            <a th:href="@{/}">Home</a>
+            <a th:href="@{/home}">Home</a>
             <a th:href="@{/articles}">Articles</a>
             <a th:href="@{/categories}">Categories</a>
             <a th:href="@{/admin/articles}">Admin</a>

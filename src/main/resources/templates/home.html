@@ -9,7 +9,7 @@
         <!-- Left navigation pane, matching the layout shown in the brief -->
         <aside class="side-nav">
             <h2>Wiki Application</h2>
-            <a class="active" th:href="@{/}">Home</a>
+            <a class="active" th:href="@{/home}">Home</a>
             <a th:href="@{/articles}">Articles</a>
             <a th:href="@{/categories}">Categories</a>
             <a th:href="@{/admin/articles}">Admin</a>
@@ -17,24 +17,40 @@
         </aside>
 
         <section class="content">
-            <h1>Recent Articles</h1>
+            <!-- Hero block: greeting, short description and the main call to action -->
+            <section class="hero">
+                <p class="eyebrow">A place to learn and share</p>
+                <h1>Welcome to the Wiki<span th:if="${session.loggedInAdmin != null}"
+                                            th:text="', ' + ${session.loggedInAdmin}">, admin</span></h1>
+                <p class="lead">Explore practical guides, ideas, and notes from the community.</p>
+                <a class="btn primary" th:href="@{/articles}">Browse all articles</a>
+            </section>
 
             <p class="alert ok" th:if="${param.loggedOut}">You have been logged out.</p>
             <p class="alert ok" th:if="${param.registered}">Registration successful &ndash; you can log in now.</p>
 
-            <!-- Newest three articles with a short preview and a "Read more" link -->
-            <article class="card" th:each="article : ${recentArticles}">
-                <h2>
-                    <a th:href="@{/articles/{id}(id=${article.id})}" th:text="${article.title}">Article title</a>
-                </h2>
-                <p class="meta">
-                    <span th:text="${#temporals.format(article.createdDate, 'dd MMMM yyyy')}">20 March 2023</span>
-                    &middot;
-                    <a th:href="@{/categories/{id}(id=${article.category.id})}" th:text="${article.category.name}">History</a>
-                </p>
-                <p class="preview" th:text="${article.preview(previewLength)}">First 150 characters of the article...</p>
-                <a class="more" th:href="@{/articles/{id}(id=${article.id})}">Read more &gt;&gt;</a>
-            </article>
+            <!-- Section heading for the three newest articles -->
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">Fresh from the community</p>
+                    <h2>Recent articles</h2>
+                </div>
+                <a class="more" th:href="@{/articles}">View all articles &rarr;</a>
+            </div>
+
+            <!-- Newest three articles: category chip, title, 150 character preview, Read more -->
+            <div class="home-cards">
+                <article class="card home-card" th:each="article : ${recentArticles}">
+                    <a class="chip"
+                       th:href="@{/categories/{id}(id=${article.category.id})}"
+                       th:text="${article.category.name}">Category</a>
+                    <h3>
+                        <a th:href="@{/articles/{id}(id=${article.id})}" th:text="${article.title}">Article title</a>
+                    </h3>
+                    <p class="preview" th:text="${article.preview(previewLength)}">First 150 characters of the article...</p>
+                    <a class="more" th:href="@{/articles/{id}(id=${article.id})}">Read more &rarr;</a>
+                </article>
+            </div>
 
             <p class="empty" th:if="${#lists.isEmpty(recentArticles)}">
                 No articles yet. Log in and create the first one.

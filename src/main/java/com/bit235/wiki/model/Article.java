@@ -62,7 +62,17 @@ public class Article {
         if (content == null) {
             return "";
         }
-        return content.length() <= length ? content : content.substring(0, length).trim() + "...";
+        if (content.length() <= length) {
+            return content;
+        }
+        // Cut at the last whole word inside the limit, so the preview does not end
+        // in the middle of a word (falls back to a hard cut for very long words).
+        String cut = content.substring(0, length);
+        int lastSpace = cut.lastIndexOf(' ');
+        if (lastSpace > length / 2) {
+            cut = cut.substring(0, lastSpace);
+        }
+        return cut.trim() + "...";
     }
 
     public Long getId() {

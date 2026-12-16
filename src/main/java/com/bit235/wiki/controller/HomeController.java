@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 /**
  * Controller for the public home page.
  *
- * <p>Flow for the marker: browser GET "/" -> HomeController.home() ->
+ * <p>Flow for the marker: browser GET "/home" (or "/") -> HomeController.home() ->
  * ArticleService.findRecentArticles() -> ArticleRepository ->
  * H2 database -> model -> "home" Thymeleaf template.</p>
  */
@@ -21,7 +21,11 @@ public class HomeController {
         this.articleService = articleService;
     }
 
-    @GetMapping("/")
+    /**
+     * The home page is served from both "/" and "/home", so either address
+     * typed in the browser works (the brief shows localhost:8080/home).
+     */
+    @GetMapping({"/", "/home"})
     public String home(Model model) {
         // Only the three newest articles are shown, each with a 150 character preview.
         model.addAttribute("recentArticles", articleService.findRecentArticles(3));
