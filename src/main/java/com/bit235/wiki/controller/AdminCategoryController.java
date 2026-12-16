@@ -32,6 +32,13 @@ public class AdminCategoryController {
         return "admin/categories";
     }
 
+    /** DELETE list: categories, showing which ones are still in use. */
+    @GetMapping("/delete")
+    public String deleteList(Model model) {
+        model.addAttribute("categories", categoryService.findAll());
+        return "admin/categories";
+    }
+
     @GetMapping("/new")
     public String createForm() {
         return "admin/category-form";
@@ -51,7 +58,7 @@ public class AdminCategoryController {
             return "admin/category-form";
         }
         redirect.addFlashAttribute("message", "Category created successfully.");
-        return "redirect:/admin/categories";
+        return "redirect:/admin";
     }
 
     /** Deletes an empty category only; the service rejects categories with articles. */
@@ -64,6 +71,6 @@ public class AdminCategoryController {
         } catch (IllegalArgumentException ex) {
             redirect.addFlashAttribute("message", ex.getMessage());
         }
-        return "redirect:/admin/categories";
+        return "redirect:/admin";
     }
 }

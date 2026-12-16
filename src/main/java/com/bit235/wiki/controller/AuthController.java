@@ -35,7 +35,7 @@ public class AuthController {
     @GetMapping("/login")
     public String loginPage(HttpSession session) {
         if (session.getAttribute(SESSION_ADMIN) != null) {
-            return "redirect:/admin/articles";
+            return "redirect:/admin";
         }
         return "login";
     }
@@ -54,7 +54,7 @@ public class AuthController {
             return "login";
         }
         session.setAttribute(SESSION_ADMIN, admin.get().getUsername());
-        return "redirect:/admin/articles";
+        return "redirect:/admin";
     }
 
     /** Shows the registration form. */

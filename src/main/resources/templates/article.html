@@ -2,41 +2,29 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head(${article.title})}"></head>
 <body>
-<header th:replace="~{fragments/layout :: header}"></header>
+<header th:replace="~{fragments/layout :: header('articles')}"></header>
 
-<main class="container">
-    <div class="layout">
-        <aside class="side-nav">
-            <h2>Wiki Application</h2>
-            <a th:href="@{/home}">Home</a>
-            <a class="active" th:href="@{/articles}">Articles</a>
-            <a th:href="@{/categories}">Categories</a>
-            <a th:href="@{/admin/articles}">Admin</a>
-            <a th:if="${session.loggedInAdmin != null}" th:href="@{/logout}">Logout</a>
-        </aside>
+<main class="container narrow">
+    <a class="back-link" th:href="@{/articles}">&larr; Back to all articles</a>
 
-        <section class="content">
-            <article class="article-full">
-                <h1 th:text="${article.title}">American Revolution</h1>
-                <p class="meta">
-                    Created: <span th:text="${#temporals.format(article.createdDate, 'dd MMMM yyyy')}">20 March 2023</span>
-                    <br/>
-                    Category:
-                    <!-- The category name is a link to every article in that category -->
-                    <a th:href="@{/categories/{id}(id=${article.category.id})}" th:text="${article.category.name}">History</a>
-                </p>
-                <div class="body" th:text="${article.content}">
-                    Article body...
-                </div>
+    <article class="article-full">
+        <a class="chip"
+           th:href="@{/articles(category=${article.category.id})}"
+           th:text="${article.category.name}">Category</a>
+        <h1 th:text="${article.title}">Article title</h1>
+        <p class="meta">
+            Created <span th:text="${#temporals.format(article.createdDate, 'dd MMMM yyyy')}">20 March 2023</span>
+            &middot;
+            <a th:href="@{/categories/{id}(id=${article.category.id})}"
+               th:text="${article.category.name}">Category</a>
+        </p>
+        <div class="body" th:text="${article.content}">Article body...</div>
 
-                <div class="toolbar" th:if="${session.loggedInAdmin != null}">
-                    <a class="btn primary" th:href="@{/admin/articles/{id}/edit(id=${article.id})}">Edit this article</a>
-                    <a class="btn danger" th:href="@{/admin/articles/{id}/delete(id=${article.id})}">Delete this article</a>
-                    <a class="btn" th:href="@{/articles}">Back to all articles</a>
-                </div>
-            </article>
-        </section>
-    </div>
+        <div class="actions" th:if="${session.loggedInAdmin != null}" style="margin-top:22px">
+            <a class="btn" th:href="@{/admin/articles/{id}/edit(id=${article.id})}">Edit article</a>
+            <a class="btn danger" th:href="@{/admin/articles/{id}/delete(id=${article.id})}">Delete article</a>
+        </div>
+    </article>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

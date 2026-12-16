@@ -1,55 +1,66 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Admin - Article form')}"></head>
+<head th:replace="~{fragments/layout :: head('Article form')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: header}"></header>
+<header th:replace="~{fragments/layout :: header('admin')}"></header>
 
 <main class="container narrow">
-    <h1 th:text="${article.id == null} ? 'Create New Article' : 'Edit Article'">Create New Article</h1>
-    <p class="hint">Fields marked with <span class="req">*</span> are required. Pressing Save asks for confirmation first.</p>
+    <a class="back-link" th:href="@{/admin}">&larr; Back to Admin</a>
 
-    <p class="alert error" th:if="${error}" th:text="${error}">Title must be at least 3 characters long.</p>
+    <section class="panel white">
+        <p class="eyebrow">Article management</p>
+        <h1 th:text="${article.id == null} ? 'Create article' : 'Edit article'">Create article</h1>
 
-    <!--
-      HTML validation (required / minlength / maxlength) runs in the browser,
-      JavaScript validation runs in validation.js, and the Service class
-      validates again on the server for defence in depth.
-    -->
-    <form th:action="@{/admin/articles/save}" method="post" class="form"
-          onsubmit="return validateArticleForm(this);">
+        <p class="alert error" th:if="${error}" th:text="${error}">Title must be at least 3 characters long.</p>
 
-        <input type="hidden" name="id" th:value="${articleId != null ? articleId : article.id}"/>
+        <!--
+          HTML validation (required / minlength / maxlength) runs in the browser,
+          JavaScript validation runs in validation.js, and ArticleService
+          validates again on the server for defence in depth.
+        -->
+        <form th:action="@{/admin/articles/save}" method="post" class="form"
+              onsubmit="return validateArticleForm(this);">
 
-        <label for="title">Title <span class="req">*</span></label>
-        <input type="text" id="title" name="title" required minlength="3" maxlength="150"
-               th:value="${article.title}" placeholder="e.g. History of Java"/>
+            <input type="hidden" name="id" th:value="${articleId != null ? articleId : article.id}"/>
 
-        <label for="categoryId">Category <span class="req">*</span></label>
-        <select id="categoryId" name="categoryId" required>
-            <option value="">-- Select a category --</option>
-            <option th:each="category : ${categories}"
-                    th:value="${category.id}"
-                    th:text="${category.name}"
-                    th:selected="${(selectedCategoryId != null and category.id == selectedCategoryId)
-                                   or (selectedCategoryId == null and article.category != null
-                                       and category.id == article.category.id)}">
-                History
-            </option>
-        </select>
-        <p class="hint" th:if="${#lists.isEmpty(categories)}">
-            No categories exist yet &ndash; <a th:href="@{/admin/categories/new}">create one first</a>.
-        </p>
+            <div class="field">
+                <label for="title">Title</label>
+                <input type="text" id="title" name="title" required minlength="3" maxlength="150"
+                       th:value="${article.title}" placeholder="e.g. Machine learning"/>
+            </div>
 
-        <label for="content">Content <span class="req">*</span></label>
-        <textarea id="content" name="content" rows="12" required minlength="20"
-                  placeholder="Write the article body here..."><span th:text="${article.content}"></span></textarea>
-        <p class="hint">Minimum 20 characters. The home page shows the first 150 characters as a preview.</p>
+            <div class="field">
+                <label for="categoryId">Category</label>
+                <select id="categoryId" name="categoryId" required>
+                    <option value="">Select a category</option>
+                    <option th:each="category : ${categories}"
+                            th:value="${category.id}"
+                            th:text="${category.name}"
+                            th:selected="${(selectedCategoryId != null and category.id == selectedCategoryId)
+                                           or (selectedCategoryId == null and article.category != null
+                                               and category.id == article.category.id)}">
+                        History
+                    </option>
+                </select>
+                <p class="hint" th:if="${#lists.isEmpty(categories)}">
+                    No categories exist yet &ndash; <a th:href="@{/admin/categories/new}">create one first</a>.
+                </p>
+            </div>
 
-        <div class="actions">
-            <button class="btn primary" type="submit">Save Article</button>
-            <a class="btn" th:href="@{/admin/articles}">Cancel</a>
-        </div>
-    </form>
+            <div class="field">
+                <label for="content">Article content</label>
+                <textarea id="content" name="content" required minlength="20"
+                          th:text="${article.content}"
+                          placeholder="Write the article body here..."></textarea>
+                <p class="hint">Minimum 20 characters. The home page shows the first 150 characters as a preview.</p>
+            </div>
+
+            <div class="actions">
+                <a class="btn" th:href="@{/admin}">Cancel</a>
+                <button class="btn primary" type="submit">Save article</button>
+            </div>
+        </form>
+    </section>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

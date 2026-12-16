@@ -2,11 +2,13 @@ package com.bit235.wiki.controller;
 
 import com.bit235.wiki.model.Article;
 import com.bit235.wiki.service.ArticleService;
+import com.bit235.wiki.service.CategoryService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.Optional;
 
@@ -19,15 +21,27 @@ import java.util.Optional;
 public class ArticleController {
 
     private final ArticleService articleService;
+    private final CategoryService categoryService;
 
-    public ArticleController(ArticleService articleService) {
+    public ArticleController(ArticleService articleService, CategoryService categoryService) {
         this.articleService = articleService;
+        this.categoryService = categoryService;
     }
 
-    /** "Articles" page: every article, newest first. */
+    /**
+     * "Articles" page: every article, newest first.
+     *
+     * <p>Both filters are optional, so the same URL serves three cases:
+     * /articles, /articles?q=oop and /articles?category=2&q=test.</p>
+     */
     @GetMapping
-    public String list(Model model) {
-        model.addAttribute("articles", articleService.findAll());
+    public String list(@RequestParam(required = false) String q,
+                       @RequestParam(required = false) Long category,
+                       Model model) {
+        model.addAttribute("articles", articleService.search(q, category));
+        model.addAttribute("categories", categoryService.findAll());
+        model.addAttribute("query", q);
+        model.addAttribute("activeCategoryId", category);
         return "articles";
     }
 

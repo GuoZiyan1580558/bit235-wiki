@@ -40,6 +40,13 @@ public class AdminArticleController {
         return "admin/articles";
     }
 
+    /** DELETE list: every article with a red Delete button. */
+    @GetMapping("/delete")
+    public String deleteList(Model model) {
+        model.addAttribute("articles", articleService.findAll());
+        return "admin/delete-articles";
+    }
+
     /** CREATE form: an empty article plus the category drop-down. */
     @GetMapping("/new")
     public String createForm(Model model) {
@@ -59,7 +66,7 @@ public class AdminArticleController {
                 })
                 .orElseGet(() -> {
                     redirect.addFlashAttribute("message", "That article no longer exists.");
-                    return "redirect:/admin/articles";
+                    return "redirect:/admin";
                 });
     }
 
@@ -86,7 +93,7 @@ public class AdminArticleController {
             return "admin/article-form";
         }
         redirect.addFlashAttribute("message", id == null ? "Article created successfully." : "Article updated successfully.");
-        return "redirect:/admin/articles";
+        return "redirect:/admin";
     }
 
     /** DELETE step 1: confirmation page ("Are you sure..."). */
@@ -99,7 +106,7 @@ public class AdminArticleController {
                 })
                 .orElseGet(() -> {
                     redirect.addFlashAttribute("message", "That article no longer exists.");
-                    return "redirect:/admin/articles";
+                    return "redirect:/admin";
                 });
     }
 
@@ -112,7 +119,7 @@ public class AdminArticleController {
         } catch (IllegalArgumentException ex) {
             redirect.addFlashAttribute("message", ex.getMessage());
         }
-        return "redirect:/admin/articles";
+        return "redirect:/admin";
     }
 
     /** Small helper used by the tests / future pages. */

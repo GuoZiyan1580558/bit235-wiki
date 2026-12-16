@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage accounts')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('users')}"></header>
+
+<main class="container">
+    <p class="alert ok" th:if="${message}" th:text="${message}">Administrator created.</p>
+    <p class="alert error" th:if="${error}" th:text="${error}">That account cannot be deleted.</p>
+
+    <section class="panel">
+        <div class="console-head">
+            <div>
+                <p class="eyebrow">Administrator</p>
+                <h1>Manage accounts</h1>
+                <p class="lead">View registered users and administrators, or remove an account.</p>
+            </div>
+            <div class="console-actions">
+                <a class="btn" th:href="@{/admin}">Back to Admin</a>
+                <a class="btn primary" th:href="@{/admin/register}">+ Add Admin</a>
+            </div>
+        </div>
+    </section>
+
+    <h2 style="margin:0 0 10px">Administrators</h2>
+
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+            <tr>
+                <th>Username</th>
+                <th>Role</th>
+                <th style="text-align:right">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="account : ${admins}">
+                <td class="title-cell" th:text="${account.username}">Admin</td>
+                <td><span class="chip">Admin</span></td>
+                <td class="actions">
+                    <span class="current-pill" th:if="${account.username == currentUsername}">Current account</span>
+                    <a class="danger-text" th:if="${account.username != currentUsername}"
+                       th:href="@{/admin/users/{id}/delete(id=${account.id})}">Delete</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(admins)}">
+                <td colspan="3" class="empty">No accounts yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -2,56 +2,59 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Articles')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: header}"></header>
+<header th:replace="~{fragments/layout :: header('articles')}"></header>
 
 <main class="container">
-    <div class="layout">
-        <aside class="side-nav">
-            <h2>Wiki Application</h2>
-            <a th:href="@{/home}">Home</a>
-            <a class="active" th:href="@{/articles}">Articles</a>
-            <a th:href="@{/categories}">Categories</a>
-            <a th:href="@{/admin/articles}">Admin</a>
-            <a th:if="${session.loggedInAdmin != null}" th:href="@{/logout}">Logout</a>
-        </aside>
+    <!-- Page title -->
+    <section class="panel">
+        <p class="eyebrow">The knowledge library</p>
+        <h1>All articles</h1>
+        <p class="lead">Browse articles and follow a category to explore related topics.</p>
+    </section>
 
-        <section class="content">
-            <h1>All Articles</h1>
-
-            <p class="hint" th:if="${session.loggedInAdmin == null}">
-                You are browsing as a guest &ndash; <a th:href="@{/login}">log in</a> to edit articles.
-            </p>
-
-            <article class="list-item" th:each="article : ${articles}">
-                <div class="list-head">
-                    <h2>
-                        <a th:href="@{/articles/{id}(id=${article.id})}" th:text="${article.title}">Article title</a>
-                    </h2>
-                    <!-- Edit / Delete are only rendered for a logged-in admin -->
-                    <span class="row-actions" th:if="${session.loggedInAdmin != null}">
-                        <a class="link-edit" th:href="@{/admin/articles/{id}/edit(id=${article.id})}">Edit</a>
-                        <span class="sep">|</span>
-                        <a class="link-delete" th:href="@{/admin/articles/{id}/delete(id=${article.id})}">Delete</a>
-                    </span>
-                </div>
-                <p class="meta">
-                    <span th:text="${#temporals.format(article.createdDate, 'dd MMMM yyyy')}">20 March 2023</span>
-                    &middot;
-                    <a th:href="@{/categories/{id}(id=${article.category.id})}" th:text="${article.category.name}">History</a>
-                </p>
-                <p class="preview" th:text="${article.preview(150)}">Short preview of the article...</p>
-                <a class="more" th:href="@{/articles/{id}(id=${article.id})}">Read more &gt;&gt;</a>
-            </article>
-
-            <p class="empty" th:if="${#lists.isEmpty(articles)}">No articles have been created yet.</p>
-
-            <div class="toolbar" th:if="${session.loggedInAdmin != null}">
-                <a class="btn primary" th:href="@{/admin/articles/new}">Create New Article</a>
-                <a class="btn" th:href="@{/admin/categories/new}">Create New Category</a>
-                <a class="btn" th:href="@{/logout}">Logout</a>
+    <!-- Search -->
+    <section class="panel tight">
+        <div class="searchbar">
+            <div class="label-block">
+                <strong>Find something to learn</strong>
+                <span>Search article titles, content, and categories.</span>
             </div>
-        </section>
+            <form th:action="@{/articles}" method="get">
+                <input type="search" name="q" th:value="${query}" placeholder="Try a topic or keyword"/>
+                <button class="btn primary" type="submit">Search</button>
+            </form>
+        </div>
+
+        <!-- Category filter chips: "All" plus one chip per category -->
+        <div class="chips">
+            <a class="chip" th:classappend="${activeCategoryId == null} ? 'active'"
+               th:href="@{/articles}">All</a>
+            <a class="chip" th:each="category : ${categories}"
+               th:classappend="${activeCategoryId != null and activeCategoryId == category.id} ? 'active'"
+               th:href="@{/articles(category=${category.id})}"
+               th:text="${category.name}">Programming</a>
+        </div>
+    </section>
+
+    <p class="alert ok" th:if="${query != null and !query.isEmpty()}"
+       th:text="'Results for ' + ${query} + ' (' + ${#lists.size(articles)} + ')'">Results</p>
+
+    <!-- Article rows -->
+    <div class="rows">
+        <div class="row" th:each="article : ${articles}">
+            <div class="row-main">
+                <a class="chip"
+                   th:href="@{/articles(category=${article.category.id})}"
+                   th:text="${article.category.name}">Category</a>
+                <a class="row-title" th:href="@{/articles/{id}(id=${article.id})}"
+                   th:text="${article.title}">Article title</a>
+                <p class="row-excerpt" th:text="${article.preview(150)}">Short excerpt of the article.</p>
+            </div>
+            <a class="row-action" th:href="@{/articles/{id}(id=${article.id})}">Read article &rarr;</a>
+        </div>
     </div>
+
+    <p class="empty" th:if="${#lists.isEmpty(articles)}">No articles match your search.</p>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

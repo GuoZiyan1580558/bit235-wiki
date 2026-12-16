@@ -1,36 +1,50 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Register')}"></head>
+<head th:replace="~{fragments/layout :: head('Create account')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: header}"></header>
+<header th:replace="~{fragments/layout :: header('')}"></header>
 
 <main class="container">
-    <div class="login-card">
-        <h1>Register a new admin</h1>
-
-        <p class="alert error" th:if="${error}" th:text="${error}">Passwords do not match.</p>
-
-        <form th:action="@{/register}" method="post" class="form login-form"
-              onsubmit="return validateRegisterForm(this);">
-            <label for="username">Username</label>
-            <input type="text" id="username" name="username" required minlength="2" maxlength="50"
-                   th:value="${username}" placeholder="Choose a username"/>
-
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" required minlength="1"
-                   placeholder="Choose a password"/>
-
-            <label for="confirmPassword">Confirm password</label>
-            <input type="password" id="confirmPassword" name="confirmPassword" required minlength="1"
-                   placeholder="Repeat the password"/>
-
-            <div class="actions">
-                <a class="btn" th:href="@{/login}">Back to login</a>
-                <button class="btn primary" type="submit">Create account</button>
+    <div class="auth">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <img th:src="@{/images/logo.svg}" alt="BIT235 Wiki logo"/>
             </div>
-        </form>
+            <h1 class="auth-title">Create your account</h1>
+            <p class="auth-sub">Join the BIT235 Wiki community</p>
 
-        <p class="hint">The password is stored as a BCrypt hash, never as plain text.</p>
+            <p class="alert error" th:if="${error}" th:text="${error}">The two passwords do not match.</p>
+
+            <form th:action="@{/register}" method="post" class="form"
+                  onsubmit="return validateRegisterForm(this);">
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required minlength="2" maxlength="50"
+                           th:value="${username}" placeholder="Choose a username"/>
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required minlength="1"
+                           autocomplete="new-password" placeholder="Choose a password"/>
+                </div>
+
+                <div class="field">
+                    <label for="confirmPassword">Confirm password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required minlength="1"
+                           autocomplete="new-password" placeholder="Repeat the password"/>
+                </div>
+
+                <div class="actions">
+                    <button class="btn primary" type="submit">Create account</button>
+                </div>
+            </form>
+
+            <p class="auth-footer">
+                Already have an account? <a th:href="@{/login}">Sign in</a>
+            </p>
+            <p class="auth-footer muted">The password is stored as a BCrypt hash, never as plain text.</p>
+        </div>
     </div>
 </main>
 

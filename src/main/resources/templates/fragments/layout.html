@@ -3,6 +3,9 @@
 <!--
   Shared Thymeleaf fragments: head, header (navigation) and footer.
   Every page includes them with th:replace="~{fragments/layout :: name}".
+
+  The header takes the current page key so the matching navigation link can be
+  highlighted, e.g. th:replace="~{fragments/layout :: header('articles')}".
 -->
 <head th:fragment="head(pageTitle)">
     <meta charset="UTF-8"/>
@@ -14,23 +17,38 @@
 </head>
 <body>
 
-<!-- Navigation pane: shown on every page (Home / Articles / Categories / Admin + Login or Logout) -->
-<header th:fragment="header" class="site-header">
+<!-- Top navigation: public links for everyone, admin links once an admin is signed in. -->
+<header th:fragment="header(page)" class="site-header">
     <div class="header-inner">
         <a class="brand" th:href="@{/home}">
-            <img class="logo" th:src="@{/images/logo.svg}" alt="BIT235 Wiki logo"/>
-            <span>BIT235 Wiki</span>
+            <span class="brand-mark">
+                <img th:src="@{/images/logo.svg}" alt="BIT235 Wiki logo"/>
+            </span>
+            <span class="brand-name">BIT235 Wiki</span>
         </a>
+
         <nav class="main-nav">
-            <a th:href="@{/home}">Home</a>
-            <a th:href="@{/articles}">Articles</a>
-            <a th:href="@{/categories}">Categories</a>
-            <a th:href="@{/admin/articles}">Admin</a>
-            <a th:if="${session.loggedInAdmin != null}" th:href="@{/logout}" class="logout">Logout</a>
-            <a th:if="${session.loggedInAdmin == null}" th:href="@{/login}" class="logout">Login</a>
+            <a th:href="@{/home}" th:classappend="${page == 'home'} ? 'active'">Home</a>
+            <a th:href="@{/articles}" th:classappend="${page == 'articles'} ? 'active'">Articles</a>
+            <a th:href="@{/categories}" th:classappend="${page == 'categories'} ? 'active'">Categories</a>
+            <a th:if="${session.loggedInAdmin != null}" th:href="@{/admin}"
+               th:classappend="${page == 'admin'} ? 'active'">Admin</a>
+            <a th:if="${session.loggedInAdmin != null}" th:href="@{/admin/users}"
+               th:classappend="${page == 'users'} ? 'active'">Users</a>
+            <a th:if="${session.loggedInAdmin != null}" th:href="@{/admin/register}"
+               th:classappend="${page == 'addAdmin'} ? 'active'">Add Admin</a>
         </nav>
-        <span class="signed-in" th:if="${session.loggedInAdmin != null}"
-              th:text="'Signed in as ' + ${session.loggedInAdmin}">Signed in as admin</span>
+
+        <div class="header-user">
+            <th:block th:if="${session.loggedInAdmin != null}">
+                <span class="who" th:text="${session.loggedInAdmin}">admin</span>
+                <a class="btn-ghost" th:href="@{/logout}">Log out</a>
+            </th:block>
+            <th:block th:if="${session.loggedInAdmin == null}">
+                <a class="btn-ghost" th:href="@{/login}">Sign in</a>
+                <a class="link-plain" th:href="@{/register}">Register</a>
+            </th:block>
+        </div>
     </div>
 </header>
 

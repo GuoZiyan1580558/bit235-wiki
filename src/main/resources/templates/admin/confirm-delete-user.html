@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Confirm deletion')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('users')}"></header>
+
+<main class="container narrow" style="max-width:620px">
+    <a class="back-link" th:href="@{/admin/users}">&larr; Back to accounts</a>
+
+    <section class="panel white">
+        <p class="eyebrow">Admin console</p>
+        <h1>Confirm deletion</h1>
+        <p class="lead">Are you sure you want to delete this administrator? This action cannot be undone.</p>
+
+        <p class="target-box" th:text="${account.username}">Shipeng</p>
+        <p class="muted">Role: Admin</p>
+
+        <form th:action="@{/admin/users/{id}/delete(id=${account.id})}" method="post"
+              onsubmit="return confirmDelete('this administrator');">
+            <div class="actions">
+                <a class="btn" th:href="@{/admin/users}">Cancel</a>
+                <button class="btn danger" type="submit">Yes, delete account</button>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

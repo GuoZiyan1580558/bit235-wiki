@@ -43,6 +43,30 @@ public class ArticleService {
         return articleRepository.findByCategoryIdOrderByCreatedDateDesc(categoryId);
     }
 
+    /**
+     * Search used by the Articles page and by a single category page.
+     *
+     * @param query      free text matched against the title, the content and the
+     *                   category name (blank or null returns everything)
+     * @param categoryId when given, only articles inside that category are searched
+     */
+    public List<Article> search(String query, Long categoryId) {
+        List<Article> source = categoryId == null ? findAll() : findByCategory(categoryId);
+        String keyword = query == null ? "" : query.trim().toLowerCase();
+        if (keyword.isEmpty()) {
+            return source;
+        }
+        return source.stream()
+                .filter(article -> matches(article.getTitle(), keyword)
+                        || matches(article.getContent(), keyword)
+                        || (article.getCategory() != null && matches(article.getCategory().getName(), keyword)))
+                .toList();
+    }
+
+    private boolean matches(String value, String keyword) {
+        return value != null && value.toLowerCase().contains(keyword);
+    }
+
     public Optional<Article> findById(Long id) {
         return id == null ? Optional.empty() : articleRepository.findById(id);
     }

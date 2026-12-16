@@ -6,6 +6,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -64,6 +65,36 @@ public class AdminService {
         }
         return adminRepository.findByUsername(username.trim())
                 .filter(admin -> passwordEncoder.matches(rawPassword, admin.getPasswordHash()));
+    }
+
+    /** Used by the "Manage accounts" page. */
+    public List<Admin> findAll() {
+        return adminRepository.findAll();
+    }
+
+    public Optional<Admin> findById(Long id) {
+        return id == null ? Optional.empty() : adminRepository.findById(id);
+    }
+
+    /**
+     * Removes an administrator account.
+     *
+     * <p>Two safety rules: you cannot delete the account you are signed in with
+     * (that would log you out mid-session), and the last remaining account is
+     * kept so the wiki can always be administered.</p>
+     *
+     * @throws IllegalArgumentException when one of those rules is broken
+     */
+    public void delete(Long id, String currentUsername) {
+        Admin account = findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Account not found."));
+        if (account.getUsername().equals(currentUsername)) {
+            throw new IllegalArgumentException("You cannot delete the account you are signed in with.");
+        }
+        if (adminRepository.count() <= 1) {
+            throw new IllegalArgumentException("At least one administrator must remain.");
+        }
+        adminRepository.delete(account);
     }
 
     /** Exposed so the seeder and unit tests can create hashes consistently. */

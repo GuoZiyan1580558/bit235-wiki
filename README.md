@@ -3,7 +3,8 @@
 Assessment 2 – Part B (Spring Boot MVC + Thymeleaf).
 
 A small but complete wiki application: visitors can browse articles and categories,
-and an administrator can log in and manage the articles (full CRUD).
+and an administrator can log in and manage the articles (full CRUD), the
+categories and the administrator accounts.
 
 ---
 
@@ -51,19 +52,25 @@ New accounts can also be created on the **Register** page – the password is ha
 
 | URL | Access | Purpose |
 |---|---|---|
-| `/` | public | Home page – three newest articles with a 150-character preview + “Read more” |
-| `/articles` | public | All articles; Edit / Delete links appear only when logged in |
+| `/` and `/home` | public | Home page – hero plus the three newest articles (150-character preview + “Read more”) |
+| `/articles` | public | All articles; optional `?q=` search and `?category=` filter |
 | `/articles/{id}` | public | Single article: title, created date, category link, body |
-| `/categories` | public | All categories with article counts |
-| `/categories/{id}` | public | All articles inside one category |
+| `/categories` | public | All categories as tiles |
+| `/categories/{id}` | public | All articles inside one category (same search box) |
 | `/login`, `/register` | public | Login / registration form |
 | `/logout` | admin | Ends the session |
-| `/admin/articles` | admin only | Admin console – list of all articles |
+| `/admin` | admin only | Admin console – “Manage articles”: table of every article + console buttons |
+| `/admin/articles` | admin only | Same table (kept for bookmarks) |
 | `/admin/articles/new` | admin only | Create article form |
 | `/admin/articles/{id}/edit` | admin only | Edit article form |
+| `/admin/articles/delete` | admin only | “Delete articles” list with a red Delete button per row |
 | `/admin/articles/{id}/delete` | admin only | Delete confirmation page (“Are you sure…”) |
-| `/admin/categories` | admin only | Category list |
+| `/admin/categories` | admin only | Category list, showing which categories are in use |
 | `/admin/categories/new` | admin only | Create category form |
+| `/admin/categories/delete` | admin only | Delete categories (empty ones only) |
+| `/admin/users` | admin only | “Manage accounts” – list of administrators |
+| `/admin/users/{id}/delete` | admin only | Confirm deletion of an account (your own account is protected) |
+| `/admin/register` | admin only | “Register an Admin” – create another administrator |
 
 Anything under `/admin/**` redirects to `/login` when no session exists.
 
@@ -104,8 +111,10 @@ bit235-wiki
     │   │   │   ├── ArticleController.java      # public article pages
     │   │   │   ├── CategoryController.java     # public category pages
     │   │   │   ├── AuthController.java         # login / register / logout
+    │   │   │   ├── AdminConsoleController.java # /admin – manage articles
     │   │   │   ├── AdminArticleController.java # article CRUD
-    │   │   │   └── AdminCategoryController.java
+    │   │   │   ├── AdminCategoryController.java
+    │   │   │   └── AdminUserController.java   # accounts: list / add / delete
     │   │   ├── model
     │   │   │   ├── Admin.java                  # hashed password
     │   │   │   ├── Category.java               # one category -> many articles
@@ -125,7 +134,8 @@ bit235-wiki
     │       │   ├── home.html, articles.html, article.html
     │       │   ├── categories.html, category.html
     │       │   ├── login.html, register.html
-    │       │   └── admin/{articles,article-form,delete-article,categories,category-form}.html
+    │       │   └── admin/{articles, article-form, delete-articles, delete-article,
+    │       │            categories, category-form, users, confirm-delete-user, register}.html
     │       └── static
     │           ├── css/style.css
     │           ├── js/validation.js
@@ -142,8 +152,8 @@ bit235-wiki
 The project uses **H2 in-memory** (`jdbc:h2:mem:wikidb`), so it starts with
 **no database installation, no SQL script and no configuration** – the marker can
 unzip and run it immediately. Tables are created by Hibernate from the entity
-classes, and `DataSeeder` inserts two admins, three categories and three articles
-the first time the application starts.
+classes, and `DataSeeder` inserts two admins, five categories and twenty-five articles
+(five articles per category) the first time the application starts.
 
 A database browser is available at <http://localhost:8080/h2-console>
 (JDBC URL `jdbc:h2:mem:wikidb`, user `sa`, empty password).

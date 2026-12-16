@@ -1,53 +1,54 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Admin - Articles')}"></head>
+<head th:replace="~{fragments/layout :: head('Admin')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: header}"></header>
+<header th:replace="~{fragments/layout :: header('admin')}"></header>
 
 <main class="container">
-    <div class="admin-bar">
-        <h1>Admin Console &ndash; All Articles</h1>
-        <span class="signed-in" th:text="'Signed in as ' + ${session.loggedInAdmin}">Signed in as 1</span>
-    </div>
-
     <p class="alert ok" th:if="${message}" th:text="${message}">Article created successfully.</p>
 
-    <div class="toolbar">
-        <a class="btn primary" th:href="@{/admin/articles/new}">Create New Article</a>
-        <a class="btn" th:href="@{/admin/categories}">Manage Categories</a>
-        <a class="btn" th:href="@{/articles}">View public site</a>
-        <a class="btn" th:href="@{/logout}">Logout</a>
-    </div>
+    <section class="panel">
+        <div class="console-head">
+            <div>
+                <p class="eyebrow">Workspace</p>
+                <h1>Manage articles</h1>
+                <p class="lead">Create, update, and remove articles from BIT235 Wiki.</p>
+            </div>
+            <div class="console-actions">
+                <a class="btn" th:href="@{/admin/articles/delete}">Delete articles</a>
+                <a class="btn" th:href="@{/admin/categories/delete}">Delete categories</a>
+                <a class="btn" th:href="@{/admin/users}">Manage users</a>
+                <a class="btn" th:href="@{/admin/register}">+ Add Admin</a>
+                <a class="btn primary" th:href="@{/admin/articles/new}">+ Create article</a>
+                <a class="btn" th:href="@{/admin/categories/new}">+ Create category</a>
+            </div>
+        </div>
+    </section>
 
-    <table class="data-table">
-        <thead>
-        <tr>
-            <th>#</th>
-            <th>Title</th>
-            <th>Category</th>
-            <th>Created</th>
-            <th class="col-actions">Actions</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="article, iter : ${articles}">
-            <td th:text="${iter.count}">1</td>
-            <td>
-                <a th:href="@{/articles/{id}(id=${article.id})}" th:text="${article.title}">American Revolution</a>
-            </td>
-            <td th:text="${article.category.name}">History</td>
-            <td th:text="${#temporals.format(article.createdDate, 'dd MMMM yyyy')}">20 March 2023</td>
-            <td class="col-actions">
-                <a class="link-edit" th:href="@{/admin/articles/{id}/edit(id=${article.id})}">Edit</a>
-                <span class="sep">|</span>
-                <a class="link-delete" th:href="@{/admin/articles/{id}/delete(id=${article.id})}">Delete</a>
-            </td>
-        </tr>
-        <tr th:if="${#lists.isEmpty(articles)}">
-            <td colspan="5" class="empty">No articles yet. Use "Create New Article" to add the first one.</td>
-        </tr>
-        </tbody>
-    </table>
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+            <tr>
+                <th>Article</th>
+                <th>Category</th>
+                <th style="text-align:right">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="article : ${articles}">
+                <td class="title-cell" th:text="${article.title}">Welcome to the community</td>
+                <td th:text="${article.category.name}">Community</td>
+                <td class="actions">
+                    <a th:href="@{/admin/articles/{id}/edit(id=${article.id})}">Edit</a>
+                    <a class="danger-text" th:href="@{/admin/articles/{id}/delete(id=${article.id})}">Delete</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(articles)}">
+                <td colspan="3" class="empty">No articles yet. Use "Create article" to add the first one.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

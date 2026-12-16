@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register admin')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('addAdmin')}"></header>
+
+<main class="container">
+    <div class="auth">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <img th:src="@{/images/logo.svg}" alt="BIT235 Wiki logo"/>
+            </div>
+            <h1 class="auth-title">Register an Admin</h1>
+            <p class="auth-sub">Create an administrator account</p>
+
+            <p class="alert error" th:if="${error}" th:text="${error}">That username is already registered.</p>
+
+            <form th:action="@{/admin/register}" method="post" class="form"
+                  onsubmit="return validateRegisterForm(this);">
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required minlength="2" maxlength="50"
+                           th:value="${username}" placeholder="Choose a username"/>
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required minlength="1"
+                           autocomplete="new-password" placeholder="Choose a password"/>
+                </div>
+
+                <div class="field">
+                    <label for="confirmPassword">Confirm password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required minlength="1"
+                           autocomplete="new-password" placeholder="Repeat the password"/>
+                </div>
+
+                <div class="actions">
+                    <button class="btn primary" type="submit">Create Admin account</button>
+                </div>
+            </form>
+
+            <p class="auth-footer">
+                <a th:href="@{/admin}">Back to Admin</a>
+            </p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

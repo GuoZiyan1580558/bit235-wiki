@@ -1,31 +1,39 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Admin - New category')}"></head>
+<head th:replace="~{fragments/layout :: head('Create category')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: header}"></header>
+<header th:replace="~{fragments/layout :: header('admin')}"></header>
 
-<main class="container narrow">
-    <h1>Create New Category</h1>
-    <p class="hint">A category groups related articles, for example "History" or "Biology".</p>
+<main class="container narrow" style="max-width:620px">
+    <a class="back-link" th:href="@{/admin}">&larr; Back to Admin</a>
 
-    <p class="alert error" th:if="${error}" th:text="${error}">Category name must be at least 2 characters long.</p>
+    <section class="panel white">
+        <p class="eyebrow">Admin console</p>
+        <h1>Create new category</h1>
 
-    <form th:action="@{/admin/categories/save}" method="post" class="form"
-          onsubmit="return validateCategoryForm(this);">
+        <p class="alert error" th:if="${error}" th:text="${error}">Category name must be at least 2 characters long.</p>
 
-        <label for="name">Category name <span class="req">*</span></label>
-        <input type="text" id="name" name="name" required minlength="2" maxlength="80"
-               th:value="${name}" placeholder="e.g. History"/>
+        <form th:action="@{/admin/categories/save}" method="post" class="form"
+              onsubmit="return validateCategoryForm(this);">
+            <div class="field">
+                <label for="name">Category name</label>
+                <input type="text" id="name" name="name" required minlength="2" maxlength="80"
+                       th:value="${name}" placeholder="e.g. Business"/>
+            </div>
 
-        <label for="description">Description</label>
-        <textarea id="description" name="description" rows="4" maxlength="400"
-                  placeholder="What belongs in this category?"><span th:text="${description}"></span></textarea>
+            <div class="field">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="3" maxlength="400" style="min-height:96px"
+                          th:text="${description}"
+                          placeholder="What belongs in this category?"></textarea>
+            </div>
 
-        <div class="actions">
-            <button class="btn primary" type="submit">Save Category</button>
-            <a class="btn" th:href="@{/admin/categories}">Cancel</a>
-        </div>
-    </form>
+            <div class="actions">
+                <a class="btn" th:href="@{/admin}">Cancel</a>
+                <button class="btn primary" type="submit">Create category</button>
+            </div>
+        </form>
+    </section>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

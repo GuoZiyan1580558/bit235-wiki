@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Delete articles')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('admin')}"></header>
+
+<main class="container">
+    <a class="back-link" th:href="@{/admin}">&larr; Back to Admin</a>
+
+    <section class="panel">
+        <p class="eyebrow">Admin console</p>
+        <h1>Delete articles</h1>
+        <p class="lead">Remove articles that are no longer needed. This action cannot be undone.</p>
+    </section>
+
+    <p class="alert ok" th:if="${message}" th:text="${message}">Article deleted.</p>
+
+    <div class="rows">
+        <div class="row" th:each="article : ${articles}">
+            <div class="row-main">
+                <a class="chip" th:href="@{/categories/{id}(id=${article.category.id})}"
+                   th:text="${article.category.name}">Community</a>
+                <span class="row-title" th:text="${article.title}">Welcome to the community</span>
+                <p class="row-excerpt" th:text="${article.preview(150)}">Short excerpt of the article.</p>
+            </div>
+            <a class="btn danger small" th:href="@{/admin/articles/{id}/delete(id=${article.id})}">Delete</a>
+        </div>
+    </div>
+
+    <p class="empty" th:if="${#lists.isEmpty(articles)}">There are no articles to delete.</p>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

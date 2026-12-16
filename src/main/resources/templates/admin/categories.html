@@ -1,55 +1,48 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Admin - Categories')}"></head>
+<head th:replace="~{fragments/layout :: head('Delete categories')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: header}"></header>
+<header th:replace="~{fragments/layout :: header('admin')}"></header>
 
 <main class="container">
-    <div class="admin-bar">
-        <h1>Admin Console &ndash; Categories</h1>
-        <span class="signed-in" th:text="'Signed in as ' + ${session.loggedInAdmin}">Signed in as 1</span>
+    <a class="back-link" th:href="@{/admin}">&larr; Back to Admin</a>
+
+    <section class="panel">
+        <p class="eyebrow">Admin console</p>
+        <h1>Delete categories</h1>
+        <p class="lead">Only empty categories can be removed. Move or delete their articles first.</p>
+    </section>
+
+    <p class="alert ok" th:if="${message}" th:text="${message}">Category deleted.</p>
+
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+            <tr>
+                <th>Category</th>
+                <th>Articles</th>
+                <th style="text-align:right">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="category : ${categories}">
+                <td class="title-cell" th:text="${category.name}">Community</td>
+                <td th:text="${#lists.size(category.articles)}">3</td>
+                <td class="actions">
+                    <form th:if="${#lists.isEmpty(category.articles)}"
+                          th:action="@{/admin/categories/{id}/delete(id=${category.id})}" method="post"
+                          onsubmit="return confirmDelete('this category');" class="inline-form">
+                        <button type="submit" class="btn danger small">Delete</button>
+                    </form>
+                    <span class="muted" th:if="${!#lists.isEmpty(category.articles)}">In use</span>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(categories)}">
+                <td colspan="3" class="empty">No categories yet.</td>
+            </tr>
+            </tbody>
+        </table>
     </div>
-
-    <p class="alert ok" th:if="${message}" th:text="${message}">Category created successfully.</p>
-
-    <div class="toolbar">
-        <a class="btn primary" th:href="@{/admin/categories/new}">Create New Category</a>
-        <a class="btn" th:href="@{/admin/articles}">Back to articles</a>
-        <a class="btn" th:href="@{/logout}">Logout</a>
-    </div>
-
-    <table class="data-table">
-        <thead>
-        <tr>
-            <th>#</th>
-            <th>Category</th>
-            <th>Description</th>
-            <th>Articles</th>
-            <th class="col-actions">Actions</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="category, iter : ${categories}">
-            <td th:text="${iter.count}">1</td>
-            <td>
-                <a th:href="@{/categories/{id}(id=${category.id})}" th:text="${category.name}">History</a>
-            </td>
-            <td th:text="${category.description}">Category description</td>
-            <td th:text="${#lists.size(category.articles)}">3</td>
-            <td class="col-actions">
-                <form th:if="${#lists.isEmpty(category.articles)}"
-                      th:action="@{/admin/categories/{id}/delete(id=${category.id})}" method="post"
-                      onsubmit="return confirmDelete('this category');" class="inline-form">
-                    <button type="submit" class="link-delete button-link">Delete</button>
-                </form>
-                <span class="muted" th:if="${!#lists.isEmpty(category.articles)}">In use</span>
-            </td>
-        </tr>
-        <tr th:if="${#lists.isEmpty(categories)}">
-            <td colspan="5" class="empty">No categories yet.</td>
-        </tr>
-        </tbody>
-    </table>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
